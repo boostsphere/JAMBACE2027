@@ -1,679 +1,875 @@
 
+"use strict";
+
 /* =========================================
-   JAMB ACE 2027 - STUDY TRACKER
+   JAMB ACE 2027
+   Complete study tracker
 ========================================= */
 
-const subjects = [
-    {
-        name: "English",
-        fullName: "Use of English",
-        description: "Grammar, comprehension, vocabulary and oral English."
-    },
-    {
-        name: "Mathematics",
-        fullName: "Mathematics",
-        description: "Algebra, geometry, statistics and calculations."
-    },
-    {
-        name: "Physics",
-        fullName: "Physics",
-        description: "Mechanics, heat, waves, electricity and modern physics."
-    },
-    {
-        name: "Chemistry",
-        fullName: "Chemistry",
-        description: "Atomic structure, bonding, reactions and organic chemistry."
-    }
+const STORAGE_KEY = "jambAce2027Data";
+
+const SUBJECTS = {
+  English: {
+    name: "Use of English",
+    icon: "fa-language",
+    color: "#4263eb",
+    background: "#edf1ff",
+    description: "Grammar, comprehension, vocabulary and oral English."
+  },
+  Mathematics: {
+    name: "Mathematics",
+    icon: "fa-calculator",
+    color: "#13a879",
+    background: "#e8faf3",
+    description: "Algebra, geometry, statistics and calculations."
+  },
+  Physics: {
+    name: "Physics",
+    icon: "fa-atom",
+    color: "#8254d8",
+    background: "#f2ecff",
+    description: "Mechanics, electricity, waves and modern physics."
+  },
+  Chemistry: {
+    name: "Chemistry",
+    icon: "fa-flask",
+    color: "#ed963c",
+    background: "#fff3e6",
+    description: "Atomic structure, reactions, organic and physical chemistry."
+  }
+};
+
+/* =========================================
+   STARTER TOPICS
+========================================= */
+
+const STARTER_TOPICS = [
+  // ENGLISH
+  ["English", "Comprehension"],
+  ["English", "Lexis and Structure"],
+  ["English", "Sentence Interpretation"],
+  ["English", "Antonyms and Synonyms"],
+  ["English", "Oral English"],
+  ["English", "Registers"],
+  ["English", "Idioms and Expressions"],
+  ["English", "Parts of Speech"],
+  ["English", "Concord"],
+  ["English", "Punctuation"],
+  ["English", "Tenses"],
+  ["English", "Question Tags"],
+
+  // MATHEMATICS
+  ["Mathematics", "Number Bases"],
+  ["Mathematics", "Fractions and Decimals"],
+  ["Mathematics", "Indices and Logarithms"],
+  ["Mathematics", "Sets"],
+  ["Mathematics", "Algebraic Expressions"],
+  ["Mathematics", "Linear Equations"],
+  ["Mathematics", "Quadratic Equations"],
+  ["Mathematics", "Simultaneous Equations"],
+  ["Mathematics", "Sequences and Series"],
+  ["Mathematics", "Geometry"],
+  ["Mathematics", "Trigonometry"],
+  ["Mathematics", "Statistics"],
+  ["Mathematics", "Probability"],
+
+  // PHYSICS
+  ["Physics", "Measurement and Units"],
+  ["Physics", "Scalars and Vectors"],
+  ["Physics", "Motion"],
+  ["Physics", "Force"],
+  ["Physics", "Work, Energy and Power"],
+  ["Physics", "Simple Machines"],
+  ["Physics", "Heat and Temperature"],
+  ["Physics", "Waves"],
+  ["Physics", "Sound"],
+  ["Physics", "Light"],
+  ["Physics", "Electricity"],
+  ["Physics", "Magnetism"],
+  ["Physics", "Electromagnetic Induction"],
+  ["Physics", "Modern Physics"],
+
+  // CHEMISTRY
+  ["Chemistry", "Matter and Its Properties"],
+  ["Chemistry", "Atomic Structure"],
+  ["Chemistry", "Periodic Table"],
+  ["Chemistry", "Chemical Bonding"],
+  ["Chemistry", "Chemical Equations"],
+  ["Chemistry", "Mole Concept"],
+  ["Chemistry", "Acids, Bases and Salts"],
+  ["Chemistry", "Oxidation and Reduction"],
+  ["Chemistry", "Rates of Reaction"],
+  ["Chemistry", "Chemical Equilibrium"],
+  ["Chemistry", "Organic Chemistry"],
+  ["Chemistry", "Electrolysis"],
+  ["Chemistry", "Gas Laws"]
 ];
 
-/* INITIAL TOPICS */
+/* =========================================
+   DATA MANAGEMENT
+========================================= */
 
-const initialTopics = [
-    // ENGLISH
-    { id: 1, subject: "English", name: "Parts of Speech", status: "Not Started" },
-    { id: 2, subject: "English", name: "Nouns and Pronouns", status: "Not Started" },
-    { id: 3, subject: "English", name: "Verbs and Tenses", status: "Not Started" },
-    { id: 4, subject: "English", name: "Concord", status: "Not Started" },
-    { id: 5, subject: "English", name: "Sentence Structure", status: "Not Started" },
-    { id: 6, subject: "English", name: "Comprehension", status: "Not Started" },
-    { id: 7, subject: "English", name: "Summary", status: "Not Started" },
-    { id: 8, subject: "English", name: "Vocabulary Development", status: "Not Started" },
-    { id: 9, subject: "English", name: "Oral English", status: "Not Started" },
-    { id: 10, subject: "English", name: "Figures of Speech", status: "Not Started" },
-
-    // MATHEMATICS
-    { id: 11, subject: "Mathematics", name: "Number Systems", status: "Not Started" },
-    { id: 12, subject: "Mathematics", name: "Fractions, Decimals and Percentages", status: "Not Started" },
-    { id: 13, subject: "Mathematics", name: "Indices and Logarithms", status: "Not Started" },
-    { id: 14, subject: "Mathematics", name: "Sets", status: "Not Started" },
-    { id: 15, subject: "Mathematics", name: "Algebraic Expressions", status: "Not Started" },
-    { id: 16, subject: "Mathematics", name: "Equations and Inequalities", status: "Not Started" },
-    { id: 17, subject: "Mathematics", name: "Quadratic Equations", status: "Not Started" },
-    { id: 18, subject: "Mathematics", name: "Sequences and Series", status: "Not Started" },
-    { id: 19, subject: "Mathematics", name: "Geometry", status: "Not Started" },
-    { id: 20, subject: "Mathematics", name: "Trigonometry", status: "Not Started" },
-    { id: 21, subject: "Mathematics", name: "Statistics", status: "Not Started" },
-    { id: 22, subject: "Mathematics", name: "Probability", status: "Not Started" },
-
-    // PHYSICS
-    { id: 23, subject: "Physics", name: "Measurements and Units", status: "Not Started" },
-    { id: 24, subject: "Physics", name: "Motion", status: "Not Started" },
-    { id: 25, subject: "Physics", name: "Scalars and Vectors", status: "Not Started" },
-    { id: 26, subject: "Physics", name: "Force and Equilibrium", status: "Not Started" },
-    { id: 27, subject: "Physics", name: "Work, Energy and Power", status: "Not Started" },
-    { id: 28, subject: "Physics", name: "Heat and Temperature", status: "Not Started" },
-    { id: 29, subject: "Physics", name: "Waves", status: "Not Started" },
-    { id: 30, subject: "Physics", name: "Sound", status: "Not Started" },
-    { id: 31, subject: "Physics", name: "Light and Optics", status: "Not Started" },
-    { id: 32, subject: "Physics", name: "Electricity", status: "Not Started" },
-    { id: 33, subject: "Physics", name: "Magnetism", status: "Not Started" },
-    { id: 34, subject: "Physics", name: "Modern Physics", status: "Not Started" },
-
-    // CHEMISTRY
-    { id: 35, subject: "Chemistry", name: "Separation of Mixtures", status: "Not Started" },
-    { id: 36, subject: "Chemistry", name: "Atomic Structure", status: "Not Started" },
-    { id: 37, subject: "Chemistry", name: "Periodic Table", status: "Not Started" },
-    { id: 38, subject: "Chemistry", name: "Chemical Bonding", status: "Not Started" },
-    { id: 39, subject: "Chemistry", name: "Mole Concept", status: "Not Started" },
-    { id: 40, subject: "Chemistry", name: "Chemical Reactions", status: "Not Started" },
-    { id: 41, subject: "Chemistry", name: "Acids, Bases and Salts", status: "Not Started" },
-    { id: 42, subject: "Chemistry", name: "Oxidation and Reduction", status: "Not Started" },
-    { id: 43, subject: "Chemistry", name: "Chemical Equilibrium", status: "Not Started" },
-    { id: 44, subject: "Chemistry", name: "Organic Chemistry", status: "Not Started" },
-    { id: 45, subject: "Chemistry", name: "Electrochemistry", status: "Not Started" }
-];
-
-/* SAVE AND LOAD DATA */
-
-function loadData(key, fallback) {
-    try {
-        const saved = localStorage.getItem(key);
-        return saved ? JSON.parse(saved) : fallback;
-    } catch (error) {
-        console.error("Could not load saved data:", error);
-        return fallback;
-    }
+function createInitialData() {
+  return {
+    topics: STARTER_TOPICS.map((item, index) => ({
+      id: index + 1,
+      subject: item[0],
+      name: item[1],
+      status: "Not Started",
+      revision: false
+    })),
+    studySessions: [],
+    tests: [],
+    nextTopicId: STARTER_TOPICS.length + 1
+  };
 }
 
-let topics = loadData("jambAceTopics", initialTopics);
-let studyRecords = loadData("jambAceStudyRecords", []);
-let testRecords = loadData("jambAceTestRecords", []);
+function loadData() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
 
-function saveAll() {
-    localStorage.setItem("jambAceTopics", JSON.stringify(topics));
-    localStorage.setItem("jambAceStudyRecords", JSON.stringify(studyRecords));
-    localStorage.setItem("jambAceTestRecords", JSON.stringify(testRecords));
-}
-
-/* DATE */
-
-const dateElement = document.getElementById("currentDate");
-
-if (dateElement) {
-    dateElement.textContent = new Date().toLocaleDateString("en-NG", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-    });
-}
-
-/* NAVIGATION */
-
-const navLinks = document.querySelectorAll(".nav-link");
-const pageSections = document.querySelectorAll(".page-section");
-const pageTitle = document.getElementById("pageTitle");
-const sidebar = document.getElementById("sidebar");
-
-function navigateTo(sectionName) {
-    pageSections.forEach(section => {
-        section.classList.toggle("active", section.id === sectionName);
-    });
-
-    navLinks.forEach(link => {
-        link.classList.toggle(
-            "active",
-            link.dataset.section === sectionName
-        );
-    });
-
-    const selectedLink = document.querySelector(
-        `.nav-link[data-section="${sectionName}"]`
-    );
-
-    if (pageTitle) {
-        pageTitle.textContent = selectedLink
-            ? selectedLink.textContent.trim()
-            : "Dashboard";
+    if (!saved) {
+      return createInitialData();
     }
 
-    if (sidebar) sidebar.classList.remove("open");
-
-    renderPage(sectionName);
-}
-
-navLinks.forEach(link => {
-    link.addEventListener("click", event => {
-        event.preventDefault();
-
-        const sectionName = link.dataset.section;
-
-        history.replaceState(null, "", "#" + sectionName);
-        navigateTo(sectionName);
-    });
-});
-
-document.getElementById("menuButton")?.addEventListener("click", () => {
-    sidebar.classList.toggle("open");
-});
-
-/* PROGRESS CALCULATIONS */
-
-function getSubjectTopics(subject) {
-    return topics.filter(topic => topic.subject === subject);
-}
-
-function getCompletedTopics(subject) {
-    return getSubjectTopics(subject).filter(
-        topic => topic.status === "Completed"
-    ).length;
-}
-
-function getSubjectPercentage(subject) {
-    const subjectTopics = getSubjectTopics(subject);
-
-    if (subjectTopics.length === 0) return 0;
-
-    return Math.round(
-        getCompletedTopics(subject) / subjectTopics.length * 100
-    );
-}
-
-function getOverallPercentage() {
-    if (topics.length === 0) return 0;
-
-    const completed = topics.filter(
-        topic => topic.status === "Completed"
-    ).length;
-
-    return Math.round(completed / topics.length * 100);
-}
-
-function getAverageScore() {
-    if (testRecords.length === 0) return 0;
-
-    const total = testRecords.reduce(
-        (sum, test) => sum + test.percentage,
-        0
-    );
-
-    return Math.round(total / testRecords.length);
-}
-
-/* DASHBOARD */
-
-function renderDashboard() {
-    document.getElementById("totalTopics").textContent = topics.length;
-
-    document.getElementById("completedTopics").textContent =
-        topics.filter(t => t.status === "Completed").length;
-
-    document.getElementById("totalSessions").textContent =
-        studyRecords.length;
-
-    document.getElementById("averageScore").textContent =
-        getAverageScore() + "%";
-
-    const progressList = document.getElementById("subjectProgressList");
-
-    progressList.innerHTML = subjects.map(subject => {
-        const percentage = getSubjectPercentage(subject.name);
-
-        return `
-            <div class="progress-item">
-                <div class="progress-info">
-                    <span>${subject.fullName}</span>
-                    <span>${percentage}%</span>
-                </div>
-                <div class="progress-track">
-                    <div class="progress-fill"
-                         style="width:${percentage}%"></div>
-                </div>
-            </div>
-        `;
-    }).join("");
-
-    renderChart();
-    renderRecentActivity();
-}
-
-let progressChart = null;
-
-function renderChart() {
-    const canvas = document.getElementById("progressChart");
-
-    if (!canvas || typeof Chart === "undefined") return;
-
-    const completed = topics.filter(
-        topic => topic.status === "Completed"
-    ).length;
-
-    const inProgress = topics.filter(
-        topic => topic.status === "In Progress"
-    ).length;
-
-    const notStarted = topics.filter(
-        topic => topic.status === "Not Started"
-    ).length;
-
-    if (progressChart) progressChart.destroy();
-
-    progressChart = new Chart(canvas, {
-        type: "doughnut",
-        data: {
-            labels: ["Completed", "In Progress", "Not Started"],
-            datasets: [{
-                data: [completed, inProgress, notStarted],
-                backgroundColor: ["#16a36a", "#f59e0b", "#dce3ee"],
-                borderWidth: 0
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: true,
-            cutout: "68%",
-            plugins: {
-                legend: {
-                    position: "bottom",
-                    labels: {
-                        usePointStyle: true,
-                        padding: 18,
-                        font: { size: 11 }
-                    }
-                }
-            }
-        }
-    });
-}
-
-function renderRecentActivity() {
-    const container = document.getElementById("recentActivity");
-
-    if (!studyRecords.length) {
-        container.innerHTML =
-            "<p>No study sessions recorded yet. Start studying and save your first session.</p>";
-        return;
-    }
-
-    container.innerHTML = [...studyRecords]
-        .reverse()
-        .slice(0, 5)
-        .map(record => `
-            <div class="history-item">
-                <div>
-                    <h4>${escapeHTML(record.topic)}</h4>
-                    <p>${record.subject} · ${record.date}</p>
-                </div>
-                <strong>${record.duration} mins</strong>
-            </div>
-        `).join("");
-}
-
-/* SUBJECT CARDS */
-
-function renderSubjects() {
-    const container = document.getElementById("subjectCards");
-
-    container.innerHTML = subjects.map(subject => {
-        const subjectTopics = getSubjectTopics(subject.name);
-        const completed = getCompletedTopics(subject.name);
-        const percentage = getSubjectPercentage(subject.name);
-
-        return `
-            <div class="subject-card">
-                <h3>${subject.fullName}</h3>
-                <p>${subject.description}</p>
-
-                <div class="progress-info">
-                    <span>${completed} of ${subjectTopics.length} completed</span>
-                    <span>${percentage}%</span>
-                </div>
-
-                <div class="progress-track">
-                    <div class="progress-fill"
-                         style="width:${percentage}%"></div>
-                </div>
-
-                <br>
-                <button class="primary-button"
-                    onclick="openSubjectTopics('${subject.name}')">
-                    View Topics →
-                </button>
-            </div>
-        `;
-    }).join("");
-}
-
-function openSubjectTopics(subject) {
-    document.getElementById("topicSubjectFilter").value = subject;
-    history.replaceState(null, "", "#topics");
-    navigateTo("topics");
-}
-
-/* TOPIC TRACKER */
-
-function renderTopics() {
-    const container = document.getElementById("topicList");
-
-    const subjectFilter =
-        document.getElementById("topicSubjectFilter").value;
-
-    const statusFilter =
-        document.getElementById("topicStatusFilter").value;
-
-    const filtered = topics.filter(topic => {
-        const matchesSubject =
-            subjectFilter === "All" || topic.subject === subjectFilter;
-
-        const matchesStatus =
-            statusFilter === "All" || topic.status === statusFilter;
-
-        return matchesSubject && matchesStatus;
-    });
-
-    if (!filtered.length) {
-        container.innerHTML = "<p>No topics match these filters.</p>";
-        return;
-    }
-
-    container.innerHTML = filtered.map(topic => `
-        <div class="topic-item">
-            <div>
-                <h4>${escapeHTML(topic.name)}</h4>
-                <p>${topic.subject}</p>
-                <span class="status-badge ${getStatusClass(topic.status)}">
-                    ${topic.status}
-                </span>
-            </div>
-
-            <select aria-label="Update ${escapeHTML(topic.name)} status"
-                onchange="updateTopicStatus(${topic.id}, this.value)">
-                <option value="Not Started"
-                    ${topic.status === "Not Started" ? "selected" : ""}>
-                    Not Started
-                </option>
-
-                <option value="In Progress"
-                    ${topic.status === "In Progress" ? "selected" : ""}>
-                    In Progress
-                </option>
-
-                <option value="Completed"
-                    ${topic.status === "Completed" ? "selected" : ""}>
-                    Completed
-                </option>
-            </select>
-        </div>
-    `).join("");
-}
-
-function getStatusClass(status) {
-    if (status === "Completed") return "status-completed";
-    if (status === "In Progress") return "status-progress";
-    return "status-not-started";
-}
-
-function updateTopicStatus(id, newStatus) {
-    const topic = topics.find(item => item.id === id);
-
-    if (!topic) return;
-
-    topic.status = newStatus;
-
-    saveAll();
-    renderTopics();
-    refreshDashboard();
-    renderSubjects();
-    renderRevision();
-}
-
-/* STUDY RECORDS */
-
-document.getElementById("studyForm").addEventListener("submit", event => {
-    event.preventDefault();
-
-    const subject = document.getElementById("studySubject").value;
-    const topic = document.getElementById("studyTopic").value.trim();
-    const duration = Number(
-        document.getElementById("studyDuration").value
-    );
-    const notes = document.getElementById("studyNotes").value.trim();
-
-    if (!subject || !topic || !Number.isFinite(duration) || duration <= 0) {
-        alert("Please enter valid study information.");
-        return;
-    }
-
-    studyRecords.push({
-        id: Date.now(),
-        subject,
-        topic,
-        duration,
-        notes,
-        date: new Date().toLocaleDateString("en-NG")
-    });
-
-    const matchingTopic = topics.find(item =>
-        item.subject === subject &&
-        item.name.toLowerCase() === topic.toLowerCase()
-    );
-
-    if (matchingTopic && matchingTopic.status === "Not Started") {
-        matchingTopic.status = "In Progress";
-    }
-
-    saveAll();
-
-    event.target.reset();
-
-    renderStudyHistory();
-    renderTopics();
-    refreshDashboard();
-    renderSubjects();
-    renderRevision();
-
-    alert("Your study session has been saved!");
-});
-
-function renderStudyHistory() {
-    const container = document.getElementById("studyHistory");
-
-    if (!studyRecords.length) {
-        container.innerHTML = "<p>No study records yet.</p>";
-        return;
-    }
-
-    container.innerHTML = [...studyRecords].reverse().map(record => `
-        <div class="history-item">
-            <div>
-                <h4>${escapeHTML(record.topic)}</h4>
-                <p>${record.subject} · ${record.date}</p>
-                ${record.notes
-                    ? `<p>${escapeHTML(record.notes)}</p>`
-                    : ""}
-            </div>
-            <strong>${record.duration} mins</strong>
-        </div>
-    `).join("");
-}
-
-/* MOCK TESTS */
-
-document.getElementById("testForm").addEventListener("submit", event => {
-    event.preventDefault();
-
-    const subject = document.getElementById("testSubject").value;
-    const name = document.getElementById("testName").value.trim();
-    const score = Number(document.getElementById("testScore").value);
-    const total = Number(document.getElementById("testTotal").value);
+    const parsed = JSON.parse(saved);
 
     if (
-        !subject ||
-        !name ||
-        !Number.isFinite(score) ||
-        !Number.isFinite(total) ||
-        total <= 0 ||
-        score < 0 ||
-        score > total
+      !parsed ||
+      !Array.isArray(parsed.topics) ||
+      !Array.isArray(parsed.studySessions) ||
+      !Array.isArray(parsed.tests)
     ) {
-        alert("Please enter a valid score. Your score cannot exceed the total.");
-        return;
+      return createInitialData();
     }
 
-    const percentage = Math.round(score / total * 100);
-
-    testRecords.push({
-        id: Date.now(),
-        subject,
-        name,
-        score,
-        total,
-        percentage,
-        date: new Date().toLocaleDateString("en-NG")
-    });
-
-    saveAll();
-
-    event.target.reset();
-
-    renderTestHistory();
-    refreshDashboard();
-
-    alert("Your test result has been saved!");
-});
-
-function renderTestHistory() {
-    const container = document.getElementById("testHistory");
-
-    if (!testRecords.length) {
-        container.innerHTML = "<p>No test results recorded yet.</p>";
-        return;
-    }
-
-    container.innerHTML = [...testRecords].reverse().map(test => `
-        <div class="history-item">
-            <div>
-                <h4>${escapeHTML(test.name)}</h4>
-                <p>${test.subject} · ${test.date}</p>
-                <p>Score: ${test.score} / ${test.total}</p>
-            </div>
-            <strong>${test.percentage}%</strong>
-        </div>
-    `).join("");
+    return {
+      topics: parsed.topics,
+      studySessions: parsed.studySessions,
+      tests: parsed.tests,
+      nextTopicId: Number(parsed.nextTopicId) ||
+        parsed.topics.length + 1
+    };
+  } catch (error) {
+    console.error("Unable to load saved data:", error);
+    return createInitialData();
+  }
 }
 
-/* REVISION CENTRE */
+let appData = loadData();
+let progressChart = null;
 
-function renderRevision() {
-    const container = document.getElementById("revisionList");
-
-    const revisionTopics = topics.filter(
-        topic => topic.status !== "Completed"
-    );
-
-    if (!revisionTopics.length) {
-        container.innerHTML =
-            "<p>Excellent! All tracked topics are completed. Keep revising.</p>";
-        return;
-    }
-
-    container.innerHTML = revisionTopics.map(topic => `
-        <div class="history-item">
-            <div>
-                <h4>${escapeHTML(topic.name)}</h4>
-                <p>${topic.subject}</p>
-            </div>
-            <span class="status-badge ${getStatusClass(topic.status)}">
-                ${topic.status}
-            </span>
-        </div>
-    `).join("");
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    return true;
+  } catch (error) {
+    console.error("Unable to save data:", error);
+    alert("Your browser could not save the changes. Check available storage.");
+    return false;
+  }
 }
 
-/* SAFE TEXT DISPLAY */
+/* =========================================
+   GENERAL HELPERS
+========================================= */
+
+function getElement(id) {
+  return document.getElementById(id);
+}
 
 function escapeHTML(value) {
-    return String(value).replace(/[&<>"']/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;"
-    })[character]);
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[character]);
 }
 
-/* UPDATE DASHBOARD */
+function formatDate(dateValue) {
+  const date = new Date(dateValue);
 
-function refreshDashboard() {
-    renderDashboard();
+  if (Number.isNaN(date.getTime())) {
+    return "Unknown date";
+  }
+
+  return date.toLocaleDateString("en-NG", {
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
 }
 
-/* PAGE RENDERING */
+function getPercentage(completed, total) {
+  return total === 0 ? 0 : Math.round((completed / total) * 100);
+}
 
-function renderPage(sectionName) {
-    switch (sectionName) {
-        case "dashboard":
-            renderDashboard();
-            break;
+function showEmpty(container, message, icon = "fa-folder-open") {
+  if (!container) return;
 
-        case "subjects":
-            renderSubjects();
-            break;
+  container.innerHTML = `
+    <div class="empty-state">
+      <i class="fa-solid ${icon}"></i>
+      ${escapeHTML(message)}
+    </div>
+  `;
+}
 
-        case "topics":
-            renderTopics();
-            break;
+/* =========================================
+   DATE
+========================================= */
 
-        case "study-log":
-            renderStudyHistory();
-            break;
+function displayDate() {
+  const dateElement = getElement("currentDate");
 
-        case "mock-tests":
-            renderTestHistory();
-            break;
+  if (!dateElement) return;
 
-        case "revision":
-            renderRevision();
-            break;
+  dateElement.textContent = new Date().toLocaleDateString("en-NG", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric"
+  });
+}
+
+/* =========================================
+   NAVIGATION
+========================================= */
+
+function navigateTo(sectionId) {
+  const target = getElement(sectionId);
+
+  if (!target || !target.classList.contains("page-section")) {
+    return;
+  }
+
+  document.querySelectorAll(".page-section").forEach(section => {
+    section.classList.remove("active");
+  });
+
+  target.classList.add("active");
+
+  document.querySelectorAll(".nav-link").forEach(link => {
+    link.classList.toggle(
+      "active",
+      link.dataset.section === sectionId
+    );
+  });
+
+  const activeLink = document.querySelector(
+    `.nav-link[data-section="${sectionId}"]`
+  );
+
+  const pageTitle = getElement("pageTitle");
+
+  if (pageTitle) {
+    pageTitle.textContent = activeLink
+      ? activeLink.querySelector("span").textContent
+      : "Dashboard";
+  }
+
+  closeSidebar();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function setupNavigation() {
+  document.querySelectorAll(".nav-link").forEach(link => {
+    link.addEventListener("click", event => {
+      event.preventDefault();
+      navigateTo(link.dataset.section);
+    });
+  });
+
+  document.querySelectorAll('a[href="#topics"], a[href="#study-log"]').forEach(link => {
+    link.addEventListener("click", event => {
+      event.preventDefault();
+      navigateTo(link.getAttribute("href").substring(1));
+    });
+  });
+
+  const menuButton = getElement("menuButton");
+  const sidebarClose = getElement("sidebarClose");
+  const overlay = getElement("sidebarOverlay");
+
+  if (menuButton) {
+    menuButton.addEventListener("click", openSidebar);
+  }
+
+  if (sidebarClose) {
+    sidebarClose.addEventListener("click", closeSidebar);
+  }
+
+  if (overlay) {
+    overlay.addEventListener("click", closeSidebar);
+  }
+}
+
+function openSidebar() {
+  getElement("sidebar")?.classList.add("open");
+  getElement("sidebarOverlay")?.classList.add("show");
+}
+
+function closeSidebar() {
+  getElement("sidebar")?.classList.remove("open");
+  getElement("sidebarOverlay")?.classList.remove("show");
+}
+
+/* =========================================
+   TOPIC STATISTICS
+========================================= */
+
+function getCompletedTopics() {
+  return appData.topics.filter(topic =>
+    topic.status === "Completed"
+  ).length;
+}
+
+function getSubjectTopics(subject) {
+  return appData.topics.filter(topic =>
+    topic.subject === subject
+  );
+}
+
+function getSubjectCompletion(subject) {
+  const topics = getSubjectTopics(subject);
+
+  return getPercentage(
+    topics.filter(topic => topic.status === "Completed").length,
+    topics.length
+  );
+}
+
+/* =========================================
+   DASHBOARD STATISTICS
+========================================= */
+
+function renderStatistics() {
+  const total = appData.topics.length;
+  const completed = getCompletedTopics();
+  const sessions = appData.studySessions.length;
+
+  const average = appData.tests.length
+    ? Math.round(
+        appData.tests.reduce((sum, test) =>
+          sum + test.percentage, 0
+        ) / appData.tests.length
+      )
+    : 0;
+
+  getElement("totalTopics").textContent = total;
+  getElement("completedTopics").textContent = completed;
+  getElement("totalSessions").textContent = sessions;
+  getElement("averageScore").textContent = `${average}%`;
+}
+
+/* =========================================
+   SUBJECT PROGRESS
+========================================= */
+
+function renderSubjectProgress() {
+  const container = getElement("subjectProgressList");
+
+  if (!container) return;
+
+  container.innerHTML = Object.entries(SUBJECTS).map(([key, subject]) => {
+    const topics = getSubjectTopics(key);
+    const completed = topics.filter(topic =>
+      topic.status === "Completed"
+    ).length;
+
+    const percentage = getPercentage(completed, topics.length);
+
+    return `
+      <div class="subject-progress-item">
+        <div class="progress-info">
+          <span>${escapeHTML(subject.name)}</span>
+          <span>${percentage}%</span>
+        </div>
+        <div class="progress-track">
+          <div
+            class="progress-fill"
+            style="width:${percentage}%;background:${subject.color}"
+          ></div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+/* =========================================
+   DASHBOARD CHART
+========================================= */
+
+function renderProgressChart() {
+  const canvas = getElement("progressChart");
+
+  if (!canvas || typeof Chart === "undefined") {
+    return;
+  }
+
+  const completed = getCompletedTopics();
+  const remaining = Math.max(appData.topics.length - completed, 0);
+
+  if (progressChart) {
+    progressChart.destroy();
+  }
+
+  progressChart = new Chart(canvas, {
+    type: "doughnut",
+    data: {
+      labels: ["Completed", "Remaining"],
+      datasets: [{
+        data: [completed, remaining],
+        backgroundColor: ["#4263eb", "#e9edf5"],
+        borderWidth: 0,
+        hoverOffset: 5
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: "74%",
+      plugins: {
+        legend: {
+          position: "bottom",
+          labels: {
+            usePointStyle: true,
+            padding: 18,
+            font: {
+              family: "DM Sans",
+              size: 10
+            }
+          }
+        }
+      }
     }
+  });
 }
 
-/* FILTER EVENTS */
+/* =========================================
+   SUBJECT CARDS
+========================================= */
 
-document.getElementById("topicSubjectFilter")
-    .addEventListener("change", renderTopics);
+function renderSubjectCards() {
+  const container = getElement("subjectCards");
 
-document.getElementById("topicStatusFilter")
-    .addEventListener("change", renderTopics);
+  if (!container) return;
 
-/* START APPLICATION */
+  container.innerHTML = Object.entries(SUBJECTS).map(([key, subject]) => {
+    const topics = getSubjectTopics(key);
+    const completed = topics.filter(topic =>
+      topic.status === "Completed"
+    ).length;
 
-saveAll();
+    const percentage = getPercentage(completed, topics.length);
 
-const initialSection = window.location.hash.replace("#", "");
+    return `
+      <article class="subject-card">
+        <div class="subject-card-top">
+          <span
+            class="subject-card-icon"
+            style="color:${subject.color};background:${subject.background}"
+          >
+            <i class="fa-solid ${subject.icon}"></i>
+          </span>
+          <span class="status-badge ${
+            percentage === 100 ? "completed" : "in-progress"
+          }">${percentage}% completed</span>
+        </div>
 
-const validSections = [
-    "dashboard",
-    "subjects",
-    "topics",
-    "study-log",
-    "mock-tests",
-    "revision"
-];
+        <h3>${escapeHTML(subject.name)}</h3>
+        <p>${escapeHTML(subject.description)}</p>
 
-navigateTo(
-    validSections.includes(initialSection)
-        ? initialSection
-        : "dashboard"
-);
+        <div class="progress-track">
+          <div
+            class="progress-fill"
+            style="width:${percentage}%;background:${subject.color}"
+          ></div>
+        </div>
 
+        <div class="subject-card-bottom">
+          <span>${completed} of ${topics.length} topics</span>
+          <strong>${percentage}%</strong>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+/* =========================================
+   TOPIC TRACKER
+========================================= */
+
+function renderTopics() {
+  const container = getElement("topicList");
+
+  if (!container) return;
+
+  const subjectFilter = getElement("topicSubjectFilter")?.value || "All";
+  const statusFilter = getElement("topicStatusFilter")?.value || "All";
+
+  const filteredTopics = appData.topics.filter(topic => {
+    const subjectMatches =
+      subjectFilter === "All" || topic.subject === subjectFilter;
+
+    const statusMatches =
+      statusFilter === "All" || topic.status === statusFilter;
+
+    return subjectMatches && statusMatches;
+  });
+
+  if (!filteredTopics.length) {
+    showEmpty(container, "No topics match your selected filters.");
+    return;
+  }
+
+  container.innerHTML = filteredTopics.map(topic => {
+    const subject = SUBJECTS[topic.subject];
+
+    const statusClass = topic.status
+      .toLowerCase()
+      .replace(/\s+/g, "-");
+
+    return `
+      <div class="topic-item">
+        <div>
+          <h4>${escapeHTML(topic.name)}</h4>
+          <p>${escapeHTML(subject?.name || topic.subject)}</p>
+          <span class="status-badge ${statusClass}">
+            ${escapeHTML(topic.status)}
+          </span>
+        </div>
+
+        <select
+          aria-label="Change status for ${escapeHTML(topic.name)}"
+          data-topic-id="${topic.id}"
+        >
+          <option value="Not Started" ${
+            topic.status === "Not Started" ? "selected" : ""
+          }>Not Started</option>
+
+          <option value="In Progress" ${
+            topic.status === "In Progress" ? "selected" : ""
+          }>In Progress</option>
+
+          <option value="Completed" ${
+            topic.status === "Completed" ? "selected" : ""
+          }>Completed</option>
+        </select>
+      </div>
+    `;
+  }).join("");
+
+  container.querySelectorAll("[data-topic-id]").forEach(select => {
+    select.addEventListener("change", () => {
+      updateTopicStatus(
+        Number(select.dataset.topicId),
+        select.value
+      );
+    });
+  });
+}
+
+function updateTopicStatus(topicId, newStatus) {
+  const validStatuses = ["Not Started", "In Progress", "Completed"];
+
+  if (!validStatuses.includes(newStatus)) return;
+
+  const topic = appData.topics.find(item => item.id === topicId);
+
+  if (!topic) return;
+
+  topic.status = newStatus;
+
+  saveData();
+  refreshApp();
+}
+
+/* =========================================
+   STUDY SESSION FORM
+========================================= */
+
+function setupStudyForm() {
+  const form = getElement("studyForm");
+
+  if (!form) return;
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+
+    const subject = getElement("studySubject").value;
+    const topic = getElement("studyTopic").value.trim();
+    const duration = Number(getElement("studyDuration").value);
+    const notes = getElement("studyNotes").value.trim();
+
+    if (!SUBJECTS[subject] || !topic || !Number.isInteger(duration) || duration < 1) {
+      alert("Please enter valid study session details.");
+      return;
+    }
+
+    appData.studySessions.unshift({
+      id: Date.now(),
+      subject,
+      topic,
+      duration,
+      notes,
+      date: new Date().toISOString()
+    });
+
+    saveData();
+
+    form.reset();
+    refreshApp();
+
+    alert("Your study session has been saved successfully!");
+  });
+}
+
+/* =========================================
+   STUDY HISTORY
+========================================= */
+
+function renderStudyHistory() {
+  const container = getElement("studyHistory");
+
+  if (!container) return;
+
+  if (!appData.studySessions.length) {
+    showEmpty(container, "Your study records will appear here.", "fa-clock");
+    return;
+  }
+
+  container.innerHTML = appData.studySessions.map(session => `
+    <div class="history-item">
+      <div>
+        <h4>${escapeHTML(session.topic)}</h4>
+        <p>
+          ${escapeHTML(SUBJECTS[session.subject]?.name || session.subject)}
+          · ${formatDate(session.date)}
+        </p>
+        ${session.notes ? `<p>${escapeHTML(session.notes)}</p>` : ""}
+      </div>
+
+      <span class="record-value">${session.duration} min</span>
+    </div>
+  `).join("");
+}
+
+/* =========================================
+   RECENT ACTIVITY
+========================================= */
+
+function renderRecentActivity() {
+  const container = getElement("recentActivity");
+
+  if (!container) return;
+
+  const sessions = appData.studySessions.slice(0, 5);
+
+  if (!sessions.length) {
+    showEmpty(container, "Start studying and your recent activity will appear here.", "fa-calendar-check");
+    return;
+  }
+
+  container.innerHTML = sessions.map(session => `
+    <div class="activity-item">
+      <div>
+        <h4>${escapeHTML(session.topic)}</h4>
+        <p>
+          ${escapeHTML(SUBJECTS[session.subject]?.name || session.subject)}
+          · ${formatDate(session.date)}
+        </p>
+      </div>
+      <span class="record-value">${session.duration} min</span>
+    </div>
+  `).join("");
+}
+
+/* =========================================
+   MOCK TEST FORM
+========================================= */
+
+function setupTestForm() {
+  const form = getElement("testForm");
+
+  if (!form) return;
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+
+    const subject = getElement("testSubject").value;
+    const name = getElement("testName").value.trim();
+    const score = Number(getElement("testScore").value);
+    const total = Number(getElement("testTotal").value);
+
+    if (
+      !SUBJECTS[subject] ||
+      !name ||
+      !Number.isFinite(score) ||
+      !Number.isFinite(total) ||
+      total <= 0 ||
+      score < 0 ||
+      score > total
+    ) {
+      alert("Enter a valid test score. Your score cannot exceed the total marks.");
+      return;
+    }
+
+    const percentage = Math.round((score / total) * 100);
+
+    appData.tests.unshift({
+      id: Date.now(),
+      subject,
+      name,
+      score,
+      total,
+      percentage,
+      date: new Date().toISOString()
+    });
+
+    saveData();
+
+    form.reset();
+    refreshApp();
+
+    alert(`Test result saved! You scored ${percentage}%.`);
+  });
+}
+
+/* =========================================
+   MOCK TEST HISTORY
+========================================= */
+
+function renderTestHistory() {
+  const container = getElement("testHistory");
+
+  if (!container) return;
+
+  if (!appData.tests.length) {
+    showEmpty(container, "Your mock test results will appear here.", "fa-file-circle-check");
+    return;
+  }
+
+  container.innerHTML = appData.tests.map(test => `
+    <div class="history-item">
+      <div>
+        <h4>${escapeHTML(test.name)}</h4>
+        <p>
+          ${escapeHTML(SUBJECTS[test.subject]?.name || test.subject)}
+          · ${formatDate(test.date)}
+        </p>
+        <p>${test.score} out of ${test.total}</p>
+      </div>
+
+      <span class="record-value">${test.percentage}%</span>
+    </div>
+  `).join("");
+}
+
+/* =========================================
+   REVISION CENTRE
+========================================= */
+
+function renderRevision() {
+  const container = getElement("revisionList");
+
+  if (!container) return;
+
+  const topics = appData.topics.filter(topic =>
+    topic.status !== "Completed" || topic.revision === true
+  );
+
+  if (!topics.length) {
+    showEmpty(
+      container,
+      "Excellent! All your topics are completed. Keep revising regularly.",
+      "fa-trophy"
+    );
+    return;
+  }
+
+  container.innerHTML = topics.map(topic => `
+    <div class="revision-item">
+      <div>
+        <h4>${escapeHTML(topic.name)}</h4>
+        <p>
+          ${escapeHTML(SUBJECTS[topic.subject]?.name || topic.subject)}
+          · ${escapeHTML(topic.status)}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="revision-toggle"
+        data-revision-id="${topic.id}"
+      >
+        ${topic.revision ? "Remove revision" : "Mark for revision"}
+      </button>
+    </div>
+  `).join("");
+
+  container.querySelectorAll("[data-revision-id]").forEach(button => {
+    button.addEventListener("click", () => {
+      const topic = appData.topics.find(item =>
+        item.id === Number(button.dataset.revisionId)
+      );
+
+      if (!topic) return;
+
+      topic.revision = !topic.revision;
+
+      saveData();
+      refreshApp();
+    });
+  });
+}
+
+/* =========================================
+   FILTER EVENTS
+========================================= */
+
+function setupFilters() {
+  getElement("topicSubjectFilter")?.addEventListener(
+    "change",
+    renderTopics
+  );
+
+  getElement("topicStatusFilter")?.addEventListener(
+    "change",
+    renderTopics
+  );
+}
+
+/* =========================================
+   REFRESH EVERYTHING
+========================================= */
+
+function refreshApp() {
+  renderStatistics();
+  renderSubjectProgress();
+  renderProgressChart();
+  renderSubjectCards();
+  renderTopics();
+  renderStudyHistory();
+  renderRecentActivity();
+  renderTestHistory();
+  renderRevision();
+}
+
+/* =========================================
+   START APPLICATION
+========================================= */
+
+function initializeApp() {
+  displayDate();
+  setupNavigation();
+  setupStudyForm();
+  setupTestForm();
+  setupFilters();
+
+  refreshApp();
+}
+
+document.addEventListener("DOMContentLoaded", initializeApp);

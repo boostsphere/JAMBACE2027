@@ -1,1 +1,278 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101827">
+    <title>JAMB ACE 2027 | Study Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-logo">JA</div>
+            <div>
+                <h2>JAMB ACE</h2>
+                <span>2027 PREPARATION</span>
+            </div>
+        </div>
+
+        <nav class="navigation">
+            <a href="#dashboard" class="nav-link active" data-section="dashboard">⌂ Dashboard</a>
+            <a href="#subjects" class="nav-link" data-section="subjects">▤ My Subjects</a>
+            <a href="#topics" class="nav-link" data-section="topics">☷ Topic Tracker</a>
+            <a href="#study-log" class="nav-link" data-section="study-log">◷ Study Records</a>
+            <a href="#mock-tests" class="nav-link" data-section="mock-tests">✎ Mock Tests</a>
+            <a href="#revision" class="nav-link" data-section="revision">↻ Revision</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="target-card">
+                <span>YOUR JAMB TARGET</span>
+                <h2>350+</h2>
+                <p>Stay consistent. Keep improving.</p>
+            </div>
+            <p class="sidebar-footer">JAMB ACE 2027 ©</p>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <button class="menu-button" id="menuButton">☰</button>
+            <div>
+                <span class="welcome-label">YOUR PERSONAL STUDY SPACE</span>
+                <h2 id="pageTitle">Dashboard</h2>
+            </div>
+            <div class="topbar-date" id="currentDate"></div>
+        </header>
+
+        <!-- DASHBOARD -->
+        <section class="page-section active" id="dashboard">
+
+            <div class="hero">
+                <div>
+                    <span class="hero-tag">YOUR 2027 JOURNEY STARTS HERE</span>
+                    <h1>Prepare smarter.<br><span>Score higher.</span></h1>
+                    <p>Track your topics, study consistently and move closer to your JAMB goal.</p>
+                    <a href="#topics" class="primary-button">Continue studying →</a>
+                </div>
+                <div class="hero-score">
+                    <span>TARGET SCORE</span>
+                    <strong>350+</strong>
+                    <small>JAMB 2027</small>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span>Total Topics</span>
+                    <h2 id="totalTopics">0</h2>
+                    <small>Topics in your tracker</small>
+                </div>
+                <div class="stat-card">
+                    <span>Completed Topics</span>
+                    <h2 id="completedTopics">0</h2>
+                    <small>Topics successfully completed</small>
+                </div>
+                <div class="stat-card">
+                    <span>Study Sessions</span>
+                    <h2 id="totalSessions">0</h2>
+                    <small>Recorded study sessions</small>
+                </div>
+                <div class="stat-card">
+                    <span>Average Test Score</span>
+                    <h2 id="averageScore">0%</h2>
+                    <small>Your recorded performance</small>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Subject Progress</h3>
+                            <p>Your progress across four JAMB subjects</p>
+                        </div>
+                    </div>
+                    <div id="subjectProgressList"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Study Overview</h3>
+                            <p>Your completed topics</p>
+                        </div>
+                    </div>
+                    <canvas id="progressChart"></canvas>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Recent Study Activity</h3>
+                        <p>Your latest recorded sessions</p>
+                    </div>
+                    <a href="#study-log">View all</a>
+                </div>
+                <div id="recentActivity"></div>
+            </div>
+
+        </section>
+
+        <!-- SUBJECTS -->
+        <section class="page-section" id="subjects">
+            <div class="section-intro">
+                <span class="eyebrow">YOUR FOUR SUBJECTS</span>
+                <h1>My Subjects</h1>
+                <p>Monitor your preparation for each JAMB subject.</p>
+            </div>
+            <div class="subject-grid" id="subjectCards"></div>
+        </section>
+
+        <!-- TOPICS -->
+        <section class="page-section" id="topics">
+            <div class="section-intro">
+                <span class="eyebrow">LEARN AND TRACK</span>
+                <h1>Topic Tracker</h1>
+                <p>Record topics you have studied and monitor your understanding.</p>
+            </div>
+
+            <div class="panel">
+                <div class="filter-bar">
+                    <select id="topicSubjectFilter">
+                        <option value="All">All Subjects</option>
+                        <option value="English">Use of English</option>
+                        <option value="Mathematics">Mathematics</option>
+                        <option value="Physics">Physics</option>
+                        <option value="Chemistry">Chemistry</option>
+                    </select>
+
+                    <select id="topicStatusFilter">
+                        <option value="All">All Statuses</option>
+                        <option value="Not Started">Not Started</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+
+                <div class="topic-list" id="topicList"></div>
+            </div>
+        </section>
+
+        <!-- STUDY RECORDS -->
+        <section class="page-section" id="study-log">
+            <div class="section-intro">
+                <span class="eyebrow">YOUR DAILY CONSISTENCY</span>
+                <h1>Study Records</h1>
+                <p>Record your daily study sessions and time spent learning.</p>
+            </div>
+
+            <div class="panel">
+                <h3>Add Study Session</h3>
+
+                <form id="studyForm">
+                    <label for="studySubject">Subject</label>
+                    <select id="studySubject" required>
+                        <option value="">Select subject</option>
+                        <option value="English">Use of English</option>
+                        <option value="Mathematics">Mathematics</option>
+                        <option value="Physics">Physics</option>
+                        <option value="Chemistry">Chemistry</option>
+                    </select>
+
+                    <label for="studyTopic">Topic studied</label>
+                    <input type="text" id="studyTopic" placeholder="Enter topic" required>
+
+                    <label for="studyDuration">Duration (minutes)</label>
+                    <input type="number" id="studyDuration" min="1" placeholder="e.g. 60" required>
+
+                    <label for="studyNotes">What did you learn?</label>
+                    <textarea id="studyNotes" placeholder="Write a short summary of what you studied"></textarea>
+
+                    <button type="submit" class="primary-button">Save Study Record</button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <h3>Study History</h3>
+                <div id="studyHistory"></div>
+            </div>
+        </section>
+
+        <!-- MOCK TESTS -->
+        <section class="page-section" id="mock-tests">
+            <div class="section-intro">
+                <span class="eyebrow">MEASURE YOUR PERFORMANCE</span>
+                <h1>Mock Tests</h1>
+                <p>Record your practice scores and monitor improvement.</p>
+            </div>
+
+            <div class="panel">
+                <h3>Record a Test Result</h3>
+
+                <form id="testForm">
+                    <label for="testSubject">Subject</label>
+                    <select id="testSubject" required>
+                        <option value="">Select subject</option>
+                        <option value="English">Use of English</option>
+                        <option value="Mathematics">Mathematics</option>
+                        <option value="Physics">Physics</option>
+                        <option value="Chemistry">Chemistry</option>
+                    </select>
+
+                    <label for="testName">Test name</label>
+                    <input type="text" id="testName" placeholder="e.g. Mathematics Practice 1" required>
+
+                    <label for="testScore">Score obtained</label>
+                    <input type="number" id="testScore" min="0" required>
+
+                    <label for="testTotal">Total questions/marks</label>
+                    <input type="number" id="testTotal" min="1" required>
+
+                    <button type="submit" class="primary-button">Save Test Result</button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <h3>Test History</h3>
+                <div id="testHistory"></div>
+            </div>
+        </section>
+
+        <!-- REVISION -->
+        <section class="page-section" id="revision">
+            <div class="section-intro">
+                <span class="eyebrow">REINFORCE YOUR KNOWLEDGE</span>
+                <h1>Revision Centre</h1>
+                <p>Keep track of topics you need to revisit.</p>
+            </div>
+
+            <div class="panel">
+                <h3>Topics to Revise</h3>
+                <div id="revisionList"></div>
+            </div>
+        </section>
+
+        <footer>
+            <p>JAMB ACE 2027 — Your journey to 350+ starts with consistency.</p>
+        </footer>
+
+    </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+

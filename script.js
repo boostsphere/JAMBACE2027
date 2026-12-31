@@ -3,10 +3,11 @@
 
 /* =========================================
    JAMB ACE 2027
-   Complete study tracker
+   Complete study tracker + backup system
 ========================================= */
 
 const STORAGE_KEY = "jambAce2027Data";
+const BACKUP_VERSION = 1;
 
 const SUBJECTS = {
   English: {
@@ -44,7 +45,6 @@ const SUBJECTS = {
 ========================================= */
 
 const STARTER_TOPICS = [
-  // ENGLISH
   ["English", "Comprehension"],
   ["English", "Lexis and Structure"],
   ["English", "Sentence Interpretation"],
@@ -58,7 +58,6 @@ const STARTER_TOPICS = [
   ["English", "Tenses"],
   ["English", "Question Tags"],
 
-  // MATHEMATICS
   ["Mathematics", "Number Bases"],
   ["Mathematics", "Fractions and Decimals"],
   ["Mathematics", "Indices and Logarithms"],
@@ -73,7 +72,6 @@ const STARTER_TOPICS = [
   ["Mathematics", "Statistics"],
   ["Mathematics", "Probability"],
 
-  // PHYSICS
   ["Physics", "Measurement and Units"],
   ["Physics", "Scalars and Vectors"],
   ["Physics", "Motion"],
@@ -89,7 +87,6 @@ const STARTER_TOPICS = [
   ["Physics", "Electromagnetic Induction"],
   ["Physics", "Modern Physics"],
 
-  // CHEMISTRY
   ["Chemistry", "Matter and Its Properties"],
   ["Chemistry", "Atomic Structure"],
   ["Chemistry", "Periodic Table"],
@@ -124,6 +121,111 @@ function createInitialData() {
   };
 }
 
+function normalizeData(parsed) {
+  if (
+    !parsed ||
+    typeof parsed !== "object" ||
+    !Array.isArray(parsed.topics) ||
+    !Array.isArray(parsed.studySessions) ||
+    !Array.isArray(parsed.tests)
+  ) {
+    throw new Error("Invalid study data format.");
+  }
+
+  const validStatuses = [
+    "Not Started",
+    "In Progress",
+    "Completed"
+  ];
+
+  const topics = parsed.topics.map(topic => {
+    if (
+      !topic ||
+      !Number.isFinite(Number(topic.id)) ||
+      !SUBJECTS[topic.subject] ||
+      typeof topic.name !== "string" ||
+      !validStatuses.includes(topic.status)
+    ) {
+      throw new Error("The backup contains an invalid topic.");
+    }
+
+    return {
+      id: Number(topic.id),
+      subject: topic.subject,
+      name: topic.name,
+      status: topic.status,
+      revision: topic.revision === true
+    };
+  });
+
+  const studySessions = parsed.studySessions.map(session => {
+    if (
+      !session ||
+      !Number.isFinite(Number(session.id)) ||
+      !SUBJECTS[session.subject] ||
+      typeof session.topic !== "string" ||
+      !Number.isInteger(Number(session.duration)) ||
+      Number(session.duration) < 1 ||
+      typeof session.date !== "string"
+    ) {
+      throw new Error("The backup contains an invalid study record.");
+    }
+
+    return {
+      id: Number(session.id),
+      subject: session.subject,
+      topic: session.topic,
+      duration: Number(session.duration),
+      notes: String(session.notes || ""),
+      date: session.date
+    };
+  });
+
+  const tests = parsed.tests.map(test => {
+    if (
+      !test ||
+      !Number.isFinite(Number(test.id)) ||
+      !SUBJECTS[test.subject] ||
+      typeof test.name !== "string" ||
+      !Number.isFinite(Number(test.score)) ||
+      !Number.isFinite(Number(test.total)) ||
+      Number(test.total) <= 0 ||
+      Number(test.score) < 0 ||
+      Number(test.score) > Number(test.total) ||
+      typeof test.date !== "string"
+    ) {
+      throw new Error("The backup contains an invalid test record.");
+    }
+
+    return {
+      id: Number(test.id),
+      subject: test.subject,
+      name: test.name,
+      score: Number(test.score),
+      total: Number(test.total),
+      percentage: Math.round(
+        (Number(test.score) / Number(test.total)) * 100
+      ),
+      date: test.date
+    };
+  });
+
+  const highestTopicId = topics.reduce(
+    (highest, topic) => Math.max(highest, topic.id),
+    0
+  );
+
+  return {
+    topics,
+    studySessions,
+    tests,
+    nextTopicId: Math.max(
+      Number(parsed.nextTopicId) || 1,
+      highestTopicId + 1
+    )
+  };
+}
+
 function loadData() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -132,26 +234,12 @@ function loadData() {
       return createInitialData();
     }
 
-    const parsed = JSON.parse(saved);
-
-    if (
-      !parsed ||
-      !Array.isArray(parsed.topics) ||
-      !Array.isArray(parsed.studySessions) ||
-      !Array.isArray(parsed.tests)
-    ) {
-      return createInitialData();
-    }
-
-    return {
-      topics: parsed.topics,
-      studySessions: parsed.studySessions,
-      tests: parsed.tests,
-      nextTopicId: Number(parsed.nextTopicId) ||
-        parsed.topics.length + 1
-    };
+    return normalizeData(JSON.parse(saved));
   } catch (error) {
     console.error("Unable to load saved data:", error);
+    alert(
+      "Saved data could not be loaded. Please avoid clearing browser data and use a backup if available."
+    );
     return createInitialData();
   }
 }
@@ -165,9 +253,125 @@ function saveData() {
     return true;
   } catch (error) {
     console.error("Unable to save data:", error);
-    alert("Your browser could not save the changes. Check available storage.");
+    alert(
+      "Your browser could not save the changes. Export a backup and check available storage."
+    );
     return false;
   }
+}
+
+/* =========================================
+   BACKUP AND RESTORE
+========================================= */
+
+function exportBackup() {
+  try {
+    const backup = {
+      app: "JAMB ACE 2027",
+      version: BACKUP_VERSION,
+      exportedAt: new Date().toISOString(),
+      data: appData
+    };
+
+    const blob = new Blob(
+      [JSON.stringify(backup, null, 2)],
+      { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    const date = new Date().toISOString().slice(0, 10);
+
+    link.href = url;
+    link.download = `JAMB-ACE-2027-Backup-${date}.json`;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+
+    alert("Your JAMB ACE backup has been downloaded successfully.");
+  } catch (error) {
+    console.error("Backup export failed:", error);
+    alert("Unable to export your backup.");
+  }
+}
+
+function importBackup(file) {
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = event => {
+    try {
+      const backup = JSON.parse(event.target.result);
+
+      if (
+        !backup ||
+        backup.app !== "JAMB ACE 2027" ||
+        backup.version !== BACKUP_VERSION ||
+        !backup.data
+      ) {
+        throw new Error("This is not a valid JAMB ACE backup.");
+      }
+
+      const restoredData = normalizeData(backup.data);
+
+      const confirmed = confirm(
+        "Restore this backup? Your current study records will be replaced by the records in this backup. Export your current records first if you want to keep them."
+      );
+
+      if (!confirmed) return;
+
+      const previousData = appData;
+
+      appData = restoredData;
+
+      if (!saveData()) {
+        appData = previousData;
+        return;
+      }
+
+      refreshApp();
+
+      alert("Your JAMB ACE records have been restored successfully!");
+    } catch (error) {
+      console.error("Backup import failed:", error);
+      alert(
+        "Backup restoration failed: " + error.message
+      );
+    }
+  };
+
+  reader.onerror = () => {
+    alert("Unable to read the selected backup file.");
+  };
+
+  reader.readAsText(file);
+}
+
+function setupBackupControls() {
+  const exportButton = getElement("exportBackup");
+  const importButton = getElement("importBackup");
+  const fileInput = getElement("backupFile");
+
+  exportButton?.addEventListener("click", exportBackup);
+
+  importButton?.addEventListener("click", () => {
+    fileInput?.click();
+  });
+
+  fileInput?.addEventListener("change", () => {
+    const file = fileInput.files?.[0];
+
+    if (file) {
+      importBackup(file);
+    }
+
+    fileInput.value = "";
+  });
 }
 
 /* =========================================
@@ -282,28 +486,18 @@ function setupNavigation() {
     });
   });
 
-  document.querySelectorAll('a[href="#topics"], a[href="#study-log"]').forEach(link => {
+  document.querySelectorAll(
+    'a[href="#topics"], a[href="#study-log"]'
+  ).forEach(link => {
     link.addEventListener("click", event => {
       event.preventDefault();
       navigateTo(link.getAttribute("href").substring(1));
     });
   });
 
-  const menuButton = getElement("menuButton");
-  const sidebarClose = getElement("sidebarClose");
-  const overlay = getElement("sidebarOverlay");
-
-  if (menuButton) {
-    menuButton.addEventListener("click", openSidebar);
-  }
-
-  if (sidebarClose) {
-    sidebarClose.addEventListener("click", closeSidebar);
-  }
-
-  if (overlay) {
-    overlay.addEventListener("click", closeSidebar);
-  }
+  getElement("menuButton")?.addEventListener("click", openSidebar);
+  getElement("sidebarClose")?.addEventListener("click", closeSidebar);
+  getElement("sidebarOverlay")?.addEventListener("click", closeSidebar);
 }
 
 function openSidebar() {
@@ -358,10 +552,21 @@ function renderStatistics() {
       )
     : 0;
 
-  getElement("totalTopics").textContent = total;
-  getElement("completedTopics").textContent = completed;
-  getElement("totalSessions").textContent = sessions;
-  getElement("averageScore").textContent = `${average}%`;
+  if (getElement("totalTopics")) {
+    getElement("totalTopics").textContent = total;
+  }
+
+  if (getElement("completedTopics")) {
+    getElement("completedTopics").textContent = completed;
+  }
+
+  if (getElement("totalSessions")) {
+    getElement("totalSessions").textContent = sessions;
+  }
+
+  if (getElement("averageScore")) {
+    getElement("averageScore").textContent = `${average}%`;
+  }
 }
 
 /* =========================================
@@ -375,6 +580,7 @@ function renderSubjectProgress() {
 
   container.innerHTML = Object.entries(SUBJECTS).map(([key, subject]) => {
     const topics = getSubjectTopics(key);
+
     const completed = topics.filter(topic =>
       topic.status === "Completed"
     ).length;
@@ -387,6 +593,7 @@ function renderSubjectProgress() {
           <span>${escapeHTML(subject.name)}</span>
           <span>${percentage}%</span>
         </div>
+
         <div class="progress-track">
           <div
             class="progress-fill"
@@ -459,6 +666,7 @@ function renderSubjectCards() {
 
   container.innerHTML = Object.entries(SUBJECTS).map(([key, subject]) => {
     const topics = getSubjectTopics(key);
+
     const completed = topics.filter(topic =>
       topic.status === "Completed"
     ).length;
@@ -474,6 +682,7 @@ function renderSubjectCards() {
           >
             <i class="fa-solid ${subject.icon}"></i>
           </span>
+
           <span class="status-badge ${
             percentage === 100 ? "completed" : "in-progress"
           }">${percentage}% completed</span>
@@ -507,8 +716,11 @@ function renderTopics() {
 
   if (!container) return;
 
-  const subjectFilter = getElement("topicSubjectFilter")?.value || "All";
-  const statusFilter = getElement("topicStatusFilter")?.value || "All";
+  const subjectFilter =
+    getElement("topicSubjectFilter")?.value || "All";
+
+  const statusFilter =
+    getElement("topicStatusFilter")?.value || "All";
 
   const filteredTopics = appData.topics.filter(topic => {
     const subjectMatches =
@@ -537,6 +749,7 @@ function renderTopics() {
         <div>
           <h4>${escapeHTML(topic.name)}</h4>
           <p>${escapeHTML(subject?.name || topic.subject)}</p>
+
           <span class="status-badge ${statusClass}">
             ${escapeHTML(topic.status)}
           </span>
@@ -573,7 +786,11 @@ function renderTopics() {
 }
 
 function updateTopicStatus(topicId, newStatus) {
-  const validStatuses = ["Not Started", "In Progress", "Completed"];
+  const validStatuses = [
+    "Not Started",
+    "In Progress",
+    "Completed"
+  ];
 
   if (!validStatuses.includes(newStatus)) return;
 
@@ -583,8 +800,9 @@ function updateTopicStatus(topicId, newStatus) {
 
   topic.status = newStatus;
 
-  saveData();
-  refreshApp();
+  if (saveData()) {
+    refreshApp();
+  }
 }
 
 /* =========================================
@@ -604,7 +822,12 @@ function setupStudyForm() {
     const duration = Number(getElement("studyDuration").value);
     const notes = getElement("studyNotes").value.trim();
 
-    if (!SUBJECTS[subject] || !topic || !Number.isInteger(duration) || duration < 1) {
+    if (
+      !SUBJECTS[subject] ||
+      !topic ||
+      !Number.isInteger(duration) ||
+      duration < 1
+    ) {
       alert("Please enter valid study session details.");
       return;
     }
@@ -618,7 +841,7 @@ function setupStudyForm() {
       date: new Date().toISOString()
     });
 
-    saveData();
+    if (!saveData()) return;
 
     form.reset();
     refreshApp();
@@ -637,7 +860,11 @@ function renderStudyHistory() {
   if (!container) return;
 
   if (!appData.studySessions.length) {
-    showEmpty(container, "Your study records will appear here.", "fa-clock");
+    showEmpty(
+      container,
+      "Your study records will appear here.",
+      "fa-clock"
+    );
     return;
   }
 
@@ -645,11 +872,17 @@ function renderStudyHistory() {
     <div class="history-item">
       <div>
         <h4>${escapeHTML(session.topic)}</h4>
+
         <p>
-          ${escapeHTML(SUBJECTS[session.subject]?.name || session.subject)}
+          ${escapeHTML(
+            SUBJECTS[session.subject]?.name || session.subject
+          )}
           · ${formatDate(session.date)}
         </p>
-        ${session.notes ? `<p>${escapeHTML(session.notes)}</p>` : ""}
+
+        ${session.notes
+          ? `<p>${escapeHTML(session.notes)}</p>`
+          : ""}
       </div>
 
       <span class="record-value">${session.duration} min</span>
@@ -669,7 +902,11 @@ function renderRecentActivity() {
   const sessions = appData.studySessions.slice(0, 5);
 
   if (!sessions.length) {
-    showEmpty(container, "Start studying and your recent activity will appear here.", "fa-calendar-check");
+    showEmpty(
+      container,
+      "Start studying and your recent activity will appear here.",
+      "fa-calendar-check"
+    );
     return;
   }
 
@@ -677,11 +914,15 @@ function renderRecentActivity() {
     <div class="activity-item">
       <div>
         <h4>${escapeHTML(session.topic)}</h4>
+
         <p>
-          ${escapeHTML(SUBJECTS[session.subject]?.name || session.subject)}
+          ${escapeHTML(
+            SUBJECTS[session.subject]?.name || session.subject
+          )}
           · ${formatDate(session.date)}
         </p>
       </div>
+
       <span class="record-value">${session.duration} min</span>
     </div>
   `).join("");
@@ -713,7 +954,9 @@ function setupTestForm() {
       score < 0 ||
       score > total
     ) {
-      alert("Enter a valid test score. Your score cannot exceed the total marks.");
+      alert(
+        "Enter a valid test score. Your score cannot exceed the total marks."
+      );
       return;
     }
 
@@ -729,7 +972,7 @@ function setupTestForm() {
       date: new Date().toISOString()
     });
 
-    saveData();
+    if (!saveData()) return;
 
     form.reset();
     refreshApp();
@@ -748,7 +991,11 @@ function renderTestHistory() {
   if (!container) return;
 
   if (!appData.tests.length) {
-    showEmpty(container, "Your mock test results will appear here.", "fa-file-circle-check");
+    showEmpty(
+      container,
+      "Your mock test results will appear here.",
+      "fa-file-circle-check"
+    );
     return;
   }
 
@@ -756,10 +1003,14 @@ function renderTestHistory() {
     <div class="history-item">
       <div>
         <h4>${escapeHTML(test.name)}</h4>
+
         <p>
-          ${escapeHTML(SUBJECTS[test.subject]?.name || test.subject)}
+          ${escapeHTML(
+            SUBJECTS[test.subject]?.name || test.subject
+          )}
           · ${formatDate(test.date)}
         </p>
+
         <p>${test.score} out of ${test.total}</p>
       </div>
 
@@ -794,8 +1045,11 @@ function renderRevision() {
     <div class="revision-item">
       <div>
         <h4>${escapeHTML(topic.name)}</h4>
+
         <p>
-          ${escapeHTML(SUBJECTS[topic.subject]?.name || topic.subject)}
+          ${escapeHTML(
+            SUBJECTS[topic.subject]?.name || topic.subject
+          )}
           · ${escapeHTML(topic.status)}
         </p>
       </div>
@@ -820,8 +1074,9 @@ function renderRevision() {
 
       topic.revision = !topic.revision;
 
-      saveData();
-      refreshApp();
+      if (saveData()) {
+        refreshApp();
+      }
     });
   });
 }
@@ -868,6 +1123,7 @@ function initializeApp() {
   setupStudyForm();
   setupTestForm();
   setupFilters();
+  setupBackupControls();
 
   refreshApp();
 }

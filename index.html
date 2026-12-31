@@ -8,18 +8,14 @@
   <meta name="description" content="JAMB ACE 2027 - Your personal JAMB study planner and preparation dashboard.">
   <title>JAMB ACE 2027 | Study Dashboard</title>
 
-  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-  <!-- Chart library -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-  <!-- Main stylesheet -->
   <link rel="stylesheet" href="style.css">
 </head>
 
@@ -27,7 +23,6 @@
 
 <div class="app-container">
 
-  <!-- MOBILE OVERLAY -->
   <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
   <!-- SIDEBAR -->
@@ -134,7 +129,6 @@
     <!-- DASHBOARD -->
     <section class="page-section active" id="dashboard">
 
-      <!-- HERO -->
       <div class="dashboard-welcome">
 
         <div class="hero-content">
@@ -202,6 +196,57 @@
         </div>
 
       </div>
+
+      <!-- BACKUP AND RESTORE -->
+      <section class="backup-section">
+
+        <div class="backup-heading">
+          <div>
+            <span class="backup-label">DATA PROTECTION</span>
+            <h2>My Study Records Backup</h2>
+            <p>Keep a safe copy of your JAMB preparation records.</p>
+          </div>
+
+          <div class="backup-icon">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+        </div>
+
+        <div class="backup-actions">
+
+          <button
+            type="button"
+            id="exportBackup"
+            class="backup-button export-button"
+          >
+            <i class="fa-solid fa-download"></i>
+            Export Backup
+          </button>
+
+          <button
+            type="button"
+            id="importBackup"
+            class="backup-button import-button"
+          >
+            <i class="fa-solid fa-upload"></i>
+            Restore Backup
+          </button>
+
+          <input
+            type="file"
+            id="backupFile"
+            accept=".json,application/json"
+            hidden
+          >
+
+        </div>
+
+        <p class="backup-notice">
+          <i class="fa-solid fa-circle-info"></i>
+          Download your backup regularly. Your records are currently stored in this browser.
+        </p>
+
+      </section>
 
       <!-- STATISTICS -->
       <div class="section-heading">
@@ -587,7 +632,6 @@
 
 </div>
 
-<!-- Main JavaScript -->
 <script src="script.js"></script>
 
 </body>

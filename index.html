@@ -2,569 +2,592 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#172554">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101b3c">
+  <meta name="description" content="JAMB ACE 2027 - Your personal JAMB study planner and preparation dashboard.">
+  <title>JAMB ACE 2027 | Study Dashboard</title>
 
-    <title>JAMB ACE 2027 | Your Personal Study Dashboard</title>
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="styles.css">
+  <!-- Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Chart library -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Main stylesheet -->
+  <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
 <div class="app-container">
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
+  <!-- MOBILE OVERLAY -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-        <div class="brand">
-            <div class="brand-logo">JA</div>
-            <div class="brand-text">
-                <h2>JAMB ACE</h2>
-                <span>2027 PREPARATION</span>
-            </div>
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+      <div class="brand-logo">
+        <i class="fa-solid fa-graduation-cap"></i>
+      </div>
+      <div class="brand-text">
+        <h2>JAMB ACE</h2>
+        <span>YOUR 2027 JOURNEY</span>
+      </div>
+      <button class="sidebar-close" id="sidebarClose" aria-label="Close menu">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="sidebar-label">WORKSPACE</div>
+
+    <nav class="navigation">
+      <a href="#dashboard" class="nav-link active" data-section="dashboard">
+        <i class="fa-solid fa-house"></i>
+        <span>Dashboard</span>
+      </a>
+
+      <a href="#subjects" class="nav-link" data-section="subjects">
+        <i class="fa-solid fa-book-open"></i>
+        <span>My Subjects</span>
+      </a>
+
+      <a href="#topics" class="nav-link" data-section="topics">
+        <i class="fa-solid fa-list-check"></i>
+        <span>Topic Tracker</span>
+      </a>
+
+      <a href="#study-log" class="nav-link" data-section="study-log">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+        <span>Study Records</span>
+      </a>
+
+      <a href="#mock-tests" class="nav-link" data-section="mock-tests">
+        <i class="fa-solid fa-file-circle-check"></i>
+        <span>Mock Tests</span>
+      </a>
+
+      <a href="#revision" class="nav-link" data-section="revision">
+        <i class="fa-solid fa-arrows-rotate"></i>
+        <span>Revision Centre</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-label tools-label">YOUR TARGET</div>
+
+    <div class="sidebar-target">
+      <div class="target-top">
+        <span class="target-icon"><i class="fa-solid fa-trophy"></i></span>
+        <span>JAMB 2027</span>
+      </div>
+      <h2>350<span>+</span></h2>
+      <p>Your goal. Your commitment. Your success.</p>
+      <div class="target-progress">
+        <span></span>
+      </div>
+    </div>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-footer">
+        <span class="footer-dot"></span>
+        JAMB ACE 2027
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+
+      <div class="topbar-left">
+        <button class="menu-button" id="menuButton" aria-label="Open menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div>
+          <span class="welcome-label">YOUR PERSONAL STUDY SPACE</span>
+          <h2 id="pageTitle">Dashboard</h2>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="topbar-date">
+          <i class="fa-regular fa-calendar"></i>
+          <span id="currentDate"></span>
         </div>
 
-        <div class="sidebar-label">MAIN MENU</div>
+        <div class="profile-avatar">JA</div>
+      </div>
 
-        <nav class="navigation">
+    </header>
 
-            <a href="#dashboard" class="nav-link active" data-section="dashboard">
-                <span class="nav-icon">⌂</span>
-                <span>Dashboard</span>
-            </a>
+    <!-- DASHBOARD -->
+    <section class="page-section active" id="dashboard">
 
-            <a href="#subjects" class="nav-link" data-section="subjects">
-                <span class="nav-icon">▤</span>
-                <span>My Subjects</span>
-            </a>
+      <!-- HERO -->
+      <div class="dashboard-welcome">
 
-            <a href="#topics" class="nav-link" data-section="topics">
-                <span class="nav-icon">☷</span>
-                <span>Topic Tracker</span>
-            </a>
+        <div class="hero-content">
+          <span class="eyebrow">
+            <i class="fa-solid fa-sparkles"></i>
+            YOUR 2027 JOURNEY STARTS HERE
+          </span>
 
-            <a href="#study-log" class="nav-link" data-section="study-log">
-                <span class="nav-icon">◷</span>
-                <span>Study Records</span>
-            </a>
+          <h1>
+            Welcome back,<br>
+            <span>future engineer.</span>
+          </h1>
 
-            <a href="#mock-tests" class="nav-link" data-section="mock-tests">
-                <span class="nav-icon">✎</span>
-                <span>Mock Tests</span>
-            </a>
+          <p>
+            Every topic you master brings you closer to your dream JAMB score.
+            Stay consistent, keep learning and believe in your progress.
+          </p>
 
-            <a href="#revision" class="nav-link" data-section="revision">
-                <span class="nav-icon">↻</span>
-                <span>Revision Centre</span>
-            </a>
+          <a href="#topics" class="primary-button">
+            Continue studying
+            <i class="fa-solid fa-arrow-right"></i>
+          </a>
 
-        </nav>
+          <div class="hero-features">
+            <span><i class="fa-solid fa-circle-check"></i> Stay organised</span>
+            <span><i class="fa-solid fa-circle-check"></i> Track progress</span>
+          </div>
+        </div>
 
-        <div class="sidebar-bottom">
+        <div class="hero-visual">
 
-            <div class="target-card">
-                <div class="target-icon">🏆</div>
-                <span>YOUR TARGET SCORE</span>
-                <h2>350+</h2>
-                <p>Consistency creates excellence.</p>
-                <div class="target-progress">
-                    <span></span>
-                </div>
+          <div class="hero-circle circle-one"></div>
+          <div class="hero-circle circle-two"></div>
+
+          <div class="hero-book">
+            <i class="fa-solid fa-book-open-reader"></i>
+          </div>
+
+          <div class="floating-card floating-card-one">
+            <span class="floating-icon purple">
+              <i class="fa-solid fa-graduation-cap"></i>
+            </span>
+            <div>
+              <strong>Keep learning</strong>
+              <small>One topic at a time</small>
             </div>
+          </div>
 
-            <div class="sidebar-footer">
-                <span>✦</span> JAMB ACE 2027
+          <div class="floating-card floating-card-two">
+            <span class="floating-icon orange">
+              <i class="fa-solid fa-bullseye"></i>
+            </span>
+            <div>
+              <strong>Target: 350+</strong>
+              <small>JAMB 2027</small>
             </div>
+          </div>
+
+          <div class="hero-score">
+            <span>YOUR TARGET</span>
+            <strong>350<span>+</span></strong>
+            <small>EXAMINATION SCORE</small>
+          </div>
 
         </div>
 
-    </aside>
+      </div>
 
+      <!-- STATISTICS -->
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">YOUR PERFORMANCE</span>
+          <h2>Study Overview</h2>
+        </div>
+        <span class="heading-caption">Your preparation at a glance</span>
+      </div>
 
-    <!-- MAIN CONTENT -->
-    <main class="main-content">
+      <div class="stats-grid">
 
-        <!-- TOP HEADER -->
-        <header class="topbar">
+        <div class="stat-card stat-blue">
+          <div class="stat-top">
+            <span>Total Topics</span>
+            <span class="stat-icon"><i class="fa-solid fa-book"></i></span>
+          </div>
+          <h2 id="totalTopics">0</h2>
+          <small>Topics in your tracker</small>
+        </div>
 
-            <div class="topbar-left">
+        <div class="stat-card stat-green">
+          <div class="stat-top">
+            <span>Completed Topics</span>
+            <span class="stat-icon"><i class="fa-solid fa-check"></i></span>
+          </div>
+          <h2 id="completedTopics">0</h2>
+          <small>Topics successfully completed</small>
+        </div>
 
-                <button class="menu-button" id="menuButton" aria-label="Open menu">
-                    ☰
-                </button>
+        <div class="stat-card stat-purple">
+          <div class="stat-top">
+            <span>Study Sessions</span>
+            <span class="stat-icon"><i class="fa-solid fa-clock"></i></span>
+          </div>
+          <h2 id="totalSessions">0</h2>
+          <small>Recorded study sessions</small>
+        </div>
 
-                <div>
-                    <span class="welcome-label">YOUR PERSONAL STUDY SPACE</span>
-                    <h2 id="pageTitle">Dashboard</h2>
-                </div>
+        <div class="stat-card stat-orange">
+          <div class="stat-top">
+            <span>Average Test Score</span>
+            <span class="stat-icon"><i class="fa-solid fa-star"></i></span>
+          </div>
+          <h2 id="averageScore">0%</h2>
+          <small>Your recorded performance</small>
+        </div>
 
+      </div>
+
+      <!-- PROGRESS AND CHART -->
+      <div class="dashboard-grid">
+
+        <div class="panel progress-panel">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">SUBJECT BREAKDOWN</span>
+              <h3>Subject Progress</h3>
+              <p>Your progress across four JAMB subjects.</p>
             </div>
+            <span class="panel-heading-icon blue-icon">
+              <i class="fa-solid fa-chart-simple"></i>
+            </span>
+          </div>
 
-            <div class="topbar-right">
-                <div class="topbar-date" id="currentDate"></div>
-                <div class="profile-avatar">JA</div>
+          <div id="subjectProgressList"></div>
+        </div>
+
+        <div class="panel chart-panel">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">YOUR LEARNING JOURNEY</span>
+              <h3>Learning Statistics</h3>
+              <p>Topics completed and remaining.</p>
             </div>
-
-        </header>
-
-
-        <!-- DASHBOARD -->
-        <section class="page-section active" id="dashboard">
-
-            <div class="dashboard-welcome">
-                <div>
-                    <span class="eyebrow">✦ YOUR 2027 JOURNEY STARTS HERE</span>
-
-                    <h1>
-                        Welcome back,<br>
-                        <span>future engineer.</span>
-                    </h1>
-
-                    <p>
-                        Every topic you master brings you one step closer
-                        to your dream JAMB score. Stay focused and keep going.
-                    </p>
-
-                    <a href="#topics" class="primary-button">
-                        Continue studying <span>→</span>
-                    </a>
-                </div>
-
-                <div class="hero-visual">
-
-                    <div class="hero-decoration decoration-one"></div>
-                    <div class="hero-decoration decoration-two"></div>
-
-                    <div class="floating-note note-one">
-                        <span>📚</span>
-                        <div>
-                            <strong>Keep learning</strong>
-                            <small>One topic at a time</small>
-                        </div>
-                    </div>
-
-                    <div class="hero-score">
-                        <span>YOUR TARGET</span>
-                        <strong>350<span>+</span></strong>
-                        <small>JAMB 2027</small>
-                    </div>
-
-                    <div class="floating-note note-two">
-                        <span>🎯</span>
-                        <div>
-                            <strong>Stay focused</strong>
-                            <small>Your goal is possible</small>
-                        </div>
-                    </div>
-
-                    <div class="hero-student">
-                        <img
-                            src="student-illustration.png"
-                            alt="Student studying with books and a laptop"
-                            onerror="this.style.display='none'"
-                        >
-                    </div>
-
-                </div>
-            </div>
-
-
-            <!-- STATISTICS -->
-            <div class="stats-heading">
-                <div>
-                    <span class="eyebrow">YOUR PERFORMANCE</span>
-                    <h2>Study Overview</h2>
-                </div>
-                <span class="stats-period">Your preparation progress</span>
-            </div>
-
-            <div class="stats-grid">
-
-                <div class="stat-card stat-blue">
-                    <div class="stat-top">
-                        <span>Total Topics</span>
-                        <span class="stat-icon">📘</span>
-                    </div>
-                    <h2 id="totalTopics">0</h2>
-                    <small>Topics in your tracker</small>
-                </div>
-
-                <div class="stat-card stat-green">
-                    <div class="stat-top">
-                        <span>Completed Topics</span>
-                        <span class="stat-icon">✓</span>
-                    </div>
-                    <h2 id="completedTopics">0</h2>
-                    <small>Topics successfully completed</small>
-                </div>
-
-                <div class="stat-card stat-purple">
-                    <div class="stat-top">
-                        <span>Study Sessions</span>
-                        <span class="stat-icon">◷</span>
-                    </div>
-                    <h2 id="totalSessions">0</h2>
-                    <small>Recorded study sessions</small>
-                </div>
-
-                <div class="stat-card stat-orange">
-                    <div class="stat-top">
-                        <span>Average Test Score</span>
-                        <span class="stat-icon">★</span>
-                    </div>
-                    <h2 id="averageScore">0%</h2>
-                    <small>Your recorded performance</small>
-                </div>
-
-            </div>
-
-
-            <!-- PROGRESS AND CHART -->
-            <div class="dashboard-grid">
-
-                <div class="panel progress-panel">
-
-                    <div class="panel-heading">
-                        <div>
-                            <span class="eyebrow">SUBJECT BREAKDOWN</span>
-                            <h3>Subject Progress</h3>
-                            <p>Your progress across four JAMB subjects.</p>
-                        </div>
-                        <span class="panel-heading-icon">📚</span>
-                    </div>
-
-                    <div id="subjectProgressList"></div>
-
-                </div>
-
-
-                <div class="panel chart-panel">
-
-                    <div class="panel-heading">
-                        <div>
-                            <span class="eyebrow">YOUR LEARNING JOURNEY</span>
-                            <h3>Study Overview</h3>
-                            <p>Your completed topics.</p>
-                        </div>
-                        <span class="panel-heading-icon">📊</span>
-                    </div>
-
-                    <div class="chart-container">
-                        <canvas id="progressChart"></canvas>
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            <!-- RECENT ACTIVITY -->
-            <div class="panel activity-panel">
-
-                <div class="panel-heading">
-
-                    <div>
-                        <span class="eyebrow">KEEP MOVING FORWARD</span>
-                        <h3>Recent Study Activity</h3>
-                        <p>Your latest recorded study sessions.</p>
-                    </div>
-
-                    <a href="#study-log" class="view-all-link">
-                        View all records →
-                    </a>
-
-                </div>
-
-                <div id="recentActivity"></div>
-
-            </div>
-
-        </section>
-
-
-        <!-- SUBJECTS -->
-        <section class="page-section" id="subjects">
-
-            <div class="section-intro">
-                <span class="eyebrow">YOUR FOUR JAMB SUBJECTS</span>
-                <h1>My Subjects</h1>
-                <p>
-                    Build strong foundations and monitor your preparation
-                    across all four examination subjects.
-                </p>
-            </div>
-
-            <div class="subject-grid" id="subjectCards"></div>
-
-        </section>
-
-
-        <!-- TOPIC TRACKER -->
-        <section class="page-section" id="topics">
-
-            <div class="section-intro">
-                <span class="eyebrow">LEARN • PRACTISE • MASTER</span>
-                <h1>Topic Tracker</h1>
-                <p>
-                    Organise your learning, monitor completed topics
-                    and identify areas that need more attention.
-                </p>
-            </div>
-
-            <div class="panel">
-
-                <div class="panel-heading">
-                    <div>
-                        <h3>Your Learning Topics</h3>
-                        <p>Filter topics by subject or completion status.</p>
-                    </div>
-                    <span class="panel-heading-icon">☷</span>
-                </div>
-
-                <div class="filter-bar">
-
-                    <select id="topicSubjectFilter" aria-label="Filter by subject">
-                        <option value="All">All Subjects</option>
-                        <option value="English">Use of English</option>
-                        <option value="Mathematics">Mathematics</option>
-                        <option value="Physics">Physics</option>
-                        <option value="Chemistry">Chemistry</option>
-                    </select>
-
-                    <select id="topicStatusFilter" aria-label="Filter by status">
-                        <option value="All">All Statuses</option>
-                        <option value="Not Started">Not Started</option>
-                        <option value="In Progress">In Progress</option>
-                        <option value="Completed">Completed</option>
-                    </select>
-
-                </div>
-
-                <div class="topic-list" id="topicList"></div>
-
-            </div>
-
-        </section>
-
-
-        <!-- STUDY RECORDS -->
-        <section class="page-section" id="study-log">
-
-            <div class="section-intro">
-                <span class="eyebrow">BUILD YOUR STUDY HABIT</span>
-                <h1>Study Records</h1>
-                <p>
-                    Record your study sessions, monitor your learning time
-                    and keep a history of what you have studied.
-                </p>
-            </div>
-
-            <div class="panel form-panel">
-
-                <div class="panel-heading">
-                    <div>
-                        <h3>Add Study Session</h3>
-                        <p>Enter the details of your latest study session.</p>
-                    </div>
-                    <span class="panel-heading-icon">✍️</span>
-                </div>
-
-                <form id="studyForm">
-
-                    <label for="studySubject">Subject</label>
-                    <select id="studySubject" required>
-                        <option value="">Select subject</option>
-                        <option value="English">Use of English</option>
-                        <option value="Mathematics">Mathematics</option>
-                        <option value="Physics">Physics</option>
-                        <option value="Chemistry">Chemistry</option>
-                    </select>
-
-                    <label for="studyTopic">Topic studied</label>
-                    <input
-                        type="text"
-                        id="studyTopic"
-                        placeholder="Enter the topic you studied"
-                        required
-                    >
-
-                    <label for="studyDuration">Duration (minutes)</label>
-                    <input
-                        type="number"
-                        id="studyDuration"
-                        min="1"
-                        placeholder="e.g. 60"
-                        required
-                    >
-
-                    <label for="studyNotes">What did you learn?</label>
-                    <textarea
-                        id="studyNotes"
-                        placeholder="Write a short summary of what you studied..."
-                    ></textarea>
-
-                    <button type="submit" class="primary-button">
-                        Save Study Record →
-                    </button>
-
-                </form>
-
-            </div>
-
-
-            <div class="panel">
-
-                <div class="panel-heading">
-                    <div>
-                        <h3>Study History</h3>
-                        <p>Review your previous learning sessions.</p>
-                    </div>
-                    <span class="panel-heading-icon">📖</span>
-                </div>
-
-                <div id="studyHistory"></div>
-
-            </div>
-
-        </section>
-
-
-        <!-- MOCK TESTS -->
-        <section class="page-section" id="mock-tests">
-
-            <div class="section-intro">
-                <span class="eyebrow">TEST YOUR KNOWLEDGE</span>
-                <h1>Mock Tests</h1>
-                <p>
-                    Measure your performance, identify weaknesses
-                    and work towards a stronger examination score.
-                </p>
-            </div>
-
-            <div class="panel form-panel">
-
-                <div class="panel-heading">
-                    <div>
-                        <h3>Record a Test Result</h3>
-                        <p>Save your latest practice examination result.</p>
-                    </div>
-                    <span class="panel-heading-icon">🎯</span>
-                </div>
-
-                <form id="testForm">
-
-                    <label for="testSubject">Subject</label>
-                    <select id="testSubject" required>
-                        <option value="">Select subject</option>
-                        <option value="English">Use of English</option>
-                        <option value="Mathematics">Mathematics</option>
-                        <option value="Physics">Physics</option>
-                        <option value="Chemistry">Chemistry</option>
-                    </select>
-
-                    <label for="testName">Test name</label>
-                    <input
-                        type="text"
-                        id="testName"
-                        placeholder="e.g. Mathematics Practice 1"
-                        required
-                    >
-
-                    <label for="testScore">Score obtained</label>
-                    <input
-                        type="number"
-                        id="testScore"
-                        min="0"
-                        placeholder="Enter your score"
-                        required
-                    >
-
-                    <label for="testTotal">Total questions / marks</label>
-                    <input
-                        type="number"
-                        id="testTotal"
-                        min="1"
-                        placeholder="Enter total marks"
-                        required
-                    >
-
-                    <button type="submit" class="primary-button">
-                        Save Test Result →
-                    </button>
-
-                </form>
-
-            </div>
-
-
-            <div class="panel">
-
-                <div class="panel-heading">
-                    <div>
-                        <h3>Test History</h3>
-                        <p>Track your practice test performance.</p>
-                    </div>
-                    <span class="panel-heading-icon">📈</span>
-                </div>
-
-                <div id="testHistory"></div>
-
-            </div>
-
-        </section>
-
-
-        <!-- REVISION CENTRE -->
-        <section class="page-section" id="revision">
-
-            <div class="section-intro">
-                <span class="eyebrow">REVISE • REMEMBER • EXCEL</span>
-                <h1>Revision Centre</h1>
-                <p>
-                    Focus on topics that need another look and strengthen
-                    your understanding before the examination.
-                </p>
-            </div>
-
-            <div class="panel">
-
-                <div class="panel-heading">
-                    <div>
-                        <h3>Topics to Revise</h3>
-                        <p>Keep important topics on your revision list.</p>
-                    </div>
-                    <span class="panel-heading-icon">🔄</span>
-                </div>
-
-                <div id="revisionList"></div>
-
-            </div>
-
-        </section>
-
-
-        <!-- FOOTER -->
-        <footer class="main-footer">
-            <p>
-                <strong>JAMB ACE 2027</strong>
-                <span> — Your journey to 350+ starts with consistency.</span>
-            </p>
-            <small>Learn with purpose. Prepare with confidence.</small>
-        </footer>
-
-    </main>
+            <span class="panel-heading-icon purple-icon">
+              <i class="fa-solid fa-chart-pie"></i>
+            </span>
+          </div>
+
+          <div class="chart-container">
+            <canvas id="progressChart"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RECENT ACTIVITY -->
+      <div class="panel activity-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">KEEP MOVING FORWARD</span>
+            <h3>Recent Study Activity</h3>
+            <p>Your latest recorded study sessions.</p>
+          </div>
+
+          <a href="#study-log" class="view-all-link">
+            View all records <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+
+        <div id="recentActivity"></div>
+      </div>
+
+    </section>
+
+    <!-- SUBJECTS -->
+    <section class="page-section" id="subjects">
+
+      <div class="section-intro">
+        <span class="eyebrow">YOUR FOUR JAMB SUBJECTS</span>
+        <h1>My Subjects</h1>
+        <p>
+          Build strong foundations and monitor your preparation
+          across all four examination subjects.
+        </p>
+      </div>
+
+      <div class="subject-grid" id="subjectCards"></div>
+
+    </section>
+
+    <!-- TOPIC TRACKER -->
+    <section class="page-section" id="topics">
+
+      <div class="section-intro">
+        <span class="eyebrow">LEARN • PRACTISE • MASTER</span>
+        <h1>Topic Tracker</h1>
+        <p>
+          Organise your learning, monitor completed topics
+          and identify areas that need more attention.
+        </p>
+      </div>
+
+      <div class="panel">
+
+        <div class="panel-heading">
+          <div>
+            <h3>Your Learning Topics</h3>
+            <p>Filter topics by subject or completion status.</p>
+          </div>
+          <span class="panel-heading-icon blue-icon">
+            <i class="fa-solid fa-list-check"></i>
+          </span>
+        </div>
+
+        <div class="filter-bar">
+
+          <select id="topicSubjectFilter" aria-label="Filter by subject">
+            <option value="All">All Subjects</option>
+            <option value="English">Use of English</option>
+            <option value="Mathematics">Mathematics</option>
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+          </select>
+
+          <select id="topicStatusFilter" aria-label="Filter by status">
+            <option value="All">All Statuses</option>
+            <option value="Not Started">Not Started</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+          </select>
+
+        </div>
+
+        <div class="topic-list" id="topicList"></div>
+
+      </div>
+
+    </section>
+
+    <!-- STUDY RECORDS -->
+    <section class="page-section" id="study-log">
+
+      <div class="section-intro">
+        <span class="eyebrow">BUILD YOUR STUDY HABIT</span>
+        <h1>Study Records</h1>
+        <p>
+          Record your study sessions, monitor your learning time
+          and keep a history of what you have studied.
+        </p>
+      </div>
+
+      <div class="panel form-panel">
+
+        <div class="panel-heading">
+          <div>
+            <h3>Add Study Session</h3>
+            <p>Enter the details of your latest study session.</p>
+          </div>
+          <span class="panel-heading-icon green-icon">
+            <i class="fa-solid fa-pen-to-square"></i>
+          </span>
+        </div>
+
+        <form id="studyForm">
+
+          <label for="studySubject">Subject</label>
+          <select id="studySubject" required>
+            <option value="">Select subject</option>
+            <option value="English">Use of English</option>
+            <option value="Mathematics">Mathematics</option>
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+          </select>
+
+          <label for="studyTopic">Topic studied</label>
+          <input
+            type="text"
+            id="studyTopic"
+            placeholder="Enter the topic you studied"
+            required
+          >
+
+          <label for="studyDuration">Duration (minutes)</label>
+          <input
+            type="number"
+            id="studyDuration"
+            min="1"
+            placeholder="e.g. 60"
+            required
+          >
+
+          <label for="studyNotes">What did you learn?</label>
+          <textarea
+            id="studyNotes"
+            placeholder="Write a short summary of what you studied..."
+          ></textarea>
+
+          <button type="submit" class="primary-button">
+            Save Study Record <i class="fa-solid fa-arrow-right"></i>
+          </button>
+
+        </form>
+
+      </div>
+
+      <div class="panel">
+
+        <div class="panel-heading">
+          <div>
+            <h3>Study History</h3>
+            <p>Review your previous learning sessions.</p>
+          </div>
+          <span class="panel-heading-icon blue-icon">
+            <i class="fa-solid fa-book-open"></i>
+          </span>
+        </div>
+
+        <div id="studyHistory"></div>
+
+      </div>
+
+    </section>
+
+    <!-- MOCK TESTS -->
+    <section class="page-section" id="mock-tests">
+
+      <div class="section-intro">
+        <span class="eyebrow">TEST YOUR KNOWLEDGE</span>
+        <h1>Mock Tests</h1>
+        <p>
+          Measure your performance, identify weaknesses
+          and work towards a stronger examination score.
+        </p>
+      </div>
+
+      <div class="panel form-panel">
+
+        <div class="panel-heading">
+          <div>
+            <h3>Record a Test Result</h3>
+            <p>Save your latest practice examination result.</p>
+          </div>
+          <span class="panel-heading-icon orange-icon">
+            <i class="fa-solid fa-bullseye"></i>
+          </span>
+        </div>
+
+        <form id="testForm">
+
+          <label for="testSubject">Subject</label>
+          <select id="testSubject" required>
+            <option value="">Select subject</option>
+            <option value="English">Use of English</option>
+            <option value="Mathematics">Mathematics</option>
+            <option value="Physics">Physics</option>
+            <option value="Chemistry">Chemistry</option>
+          </select>
+
+          <label for="testName">Test name</label>
+          <input
+            type="text"
+            id="testName"
+            placeholder="e.g. Mathematics Practice 1"
+            required
+          >
+
+          <label for="testScore">Score obtained</label>
+          <input
+            type="number"
+            id="testScore"
+            min="0"
+            placeholder="Enter your score"
+            required
+          >
+
+          <label for="testTotal">Total questions / marks</label>
+          <input
+            type="number"
+            id="testTotal"
+            min="1"
+            placeholder="Enter total marks"
+            required
+          >
+
+          <button type="submit" class="primary-button">
+            Save Test Result <i class="fa-solid fa-arrow-right"></i>
+          </button>
+
+        </form>
+
+      </div>
+
+      <div class="panel">
+
+        <div class="panel-heading">
+          <div>
+            <h3>Test History</h3>
+            <p>Track your practice test performance.</p>
+          </div>
+          <span class="panel-heading-icon purple-icon">
+            <i class="fa-solid fa-chart-line"></i>
+          </span>
+        </div>
+
+        <div id="testHistory"></div>
+
+      </div>
+
+    </section>
+
+    <!-- REVISION CENTRE -->
+    <section class="page-section" id="revision">
+
+      <div class="section-intro">
+        <span class="eyebrow">REVISE • REMEMBER • EXCEL</span>
+        <h1>Revision Centre</h1>
+        <p>
+          Focus on topics that need another look and strengthen
+          your understanding before the examination.
+        </p>
+      </div>
+
+      <div class="panel">
+
+        <div class="panel-heading">
+          <div>
+            <h3>Topics to Revise</h3>
+            <p>Keep important topics on your revision list.</p>
+          </div>
+          <span class="panel-heading-icon orange-icon">
+            <i class="fa-solid fa-arrows-rotate"></i>
+          </span>
+        </div>
+
+        <div id="revisionList"></div>
+
+      </div>
+
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="main-footer">
+      <p>
+        <strong>JAMB ACE 2027</strong>
+        <span> — Your journey to 350+ starts with consistency.</span>
+      </p>
+      <small>Learn with purpose. Prepare with confidence.</small>
+    </footer>
+
+  </main>
 
 </div>
 
+<!-- Main JavaScript -->
 <script src="script.js"></script>
 
 </body>
